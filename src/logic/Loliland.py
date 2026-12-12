@@ -122,14 +122,14 @@ class Icons:
         runner, best = scores.argsort()[-2:]
         return self.names[best] == 'alienis' and scores[best] >= .78 and scores[best]-scores[runner] >= .14
 
-    def linkedVacuos(self, tile):
-        # A bright connection crosses the hollow ring. Suppress cyan only for
+    def linkedIcon(self, tile):
+        # A bright connection crosses the hollow glyph. Suppress cyan only for
         # this fallback, then compare against every icon at nearby centres.
         rgb = np.array(tile, dtype=np.int16)
         r, g, b = rgb.transpose(2, 0, 1)
         line = (b - r > 45) & (g - r > 25)
         if not .015 < line.mean() < .24:
-            return False
+            return None
         rgb[line] = (92, 96, 110)
         clean = Image.new('RGB', (tile.width + 4, tile.height + 4), (92, 96, 110))
         clean.paste(Image.fromarray(rgb.astype(np.uint8)), (2, 2))
@@ -141,7 +141,9 @@ class Icons:
         ])
         scores = (self.vectors[False] @ variants.T).max(axis=1)
         runner, best = scores.argsort()[-2:]
-        return self.names[best] == 'vacuos' and scores[best] >= .68 and scores[best]-scores[runner] >= .12
+        if self.names[best] in ('vacuos', 'permutatio') and scores[best] >= .68 and scores[best]-scores[runner] >= .12:
+            return self.names[best]
+        return None
 
     def freeCellScore(self, tile):
         # Allow a two-pixel offset on the normalized glyph for rounded/scaled crops.
@@ -170,7 +172,7 @@ class Icons:
         if (name == 'alienis' and frame is not None and not self.isFreeCell(after)
                 and self.offsetAlienis(frame, point, after.width)):
             return True
-        if name == "vacuos" and self.linkedVacuos(after):
+        if name in ('vacuos', 'permutatio') and self.linkedIcon(after) == name:
             return True
 
         expected = self.fieldInk - self.fieldAlpha * base
@@ -338,8 +340,8 @@ def readBoard(frame, icons):
         name = icons.identify(tile) or icons.faintIcon(tile)
         if name is None and icons.offsetAlienis(frame, hexPoint(coord, pitch), pitch * .56):
             name = 'alienis'
-        if name is None and icons.linkedVacuos(tile):
-            name = "vacuos"
+        if name is None:
+            name = icons.linkedIcon(tile)
         if name is None:
             # GUI rounding can shift thin icons by two normalized pixels.
             # Keep the click grid fixed and require a clear match across all crops.

@@ -63,17 +63,17 @@ class LolilandTests(unittest.TestCase):
                 mouse.press.assert_called_once()
                 mouse.release.assert_called_once()
 
-    def test_linked_vacuos(self):
+    def test_linked_icons(self):
         icons = ll.Icons(ROOT, ll.loadRecipes(ROOT))
         before = Image.new('RGB', (32, 32), (92, 96, 110))
-        for name in ('vacuos', 'tenebrae', 'perditio', 'aqua', None):
+        for name in ('vacuos', 'permutatio', 'tenebrae', 'perditio', 'aqua', None):
             tile = before.copy()
             if name:
                 with Image.open(ROOT / 'images/color' / (name + '.png')) as image:
                     icon = image.convert('RGBA')
                 tile.paste(icon, (1, 0), icon.getchannel('A'))
             ImageDraw.Draw(tile).line((0, 7, 31, 25), fill=(99, 207, 255), width=2)
-            self.assertEqual(icons.linkedVacuos(tile), name == 'vacuos', name)
+            self.assertEqual(icons.linkedIcon(tile), name if name in ('vacuos', 'permutatio') else None, name)
             self.assertEqual(icons.confirmsPlacement(before, tile, 'vacuos'), name == 'vacuos', name)
 
     def test_dim_offset_alienis(self):
