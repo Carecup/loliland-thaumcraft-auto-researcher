@@ -12,6 +12,12 @@ class TEXTS:
     beReadyForStartSolving = "beReadyForStartSolving"
     beReadyForDetectionAspects = "beReadyForDetectionAspects"
     waitForDetectionAspects = "waitForDetectionAspects"
+    discover = "discover"
+    stopDiscovery = "stopDiscovery"
+    stopped = "stopped"
+    discovered = "discovered"
+    noCombination = "noCombination"
+    checkDiscovery = "checkDiscovery"
     aspectsDetected = "aspectsDetected"
     aspectChanging = "aspectChanging"
     waitForSolvingPlacing = "waitForSolvingPlacing"
@@ -90,6 +96,12 @@ TRANSLATIONS = {
 
         TEXTS.waitForDetectionAspects: """Ждите и не двигайте курсором мыши!""",
 
+        TEXTS.discover: "Открыть аспекты",
+        TEXTS.stopDiscovery: "Стоп",
+        TEXTS.stopped: "Остановлено",
+        TEXTS.discovered: "Все аспекты Thaumcraft открыты",
+        TEXTS.noCombination: "Нет доступных комбинаций. Проверьте запасы.",
+        TEXTS.checkDiscovery: "Проверьте распознавание и рецепт",
         TEXTS.aspectsDetected: """Нейросеть определила аспекты в инвентаре и их количество.
 Проверьте правильность определения. Ошибки определения можно исправить, нажав на ячейку.
 
@@ -191,6 +203,12 @@ Do not move the mouse cursor during the process!""",
 
         TEXTS.waitForDetectionAspects: """Wait and do not move the mouse cursor!""",
 
+        TEXTS.discover: "Discover aspects",
+        TEXTS.stopDiscovery: "Stop",
+        TEXTS.stopped: "Stopped",
+        TEXTS.discovered: "All Thaumcraft aspects discovered",
+        TEXTS.noCombination: "No available combinations. Check stocks.",
+        TEXTS.checkDiscovery: "Check detection and recipe",
         TEXTS.aspectsDetected: """The neural network has detected aspects in the inventory and their quantities.
 Check the correctness of the detection. Detection errors can be corrected by clicking on a cell.
 
@@ -292,6 +310,12 @@ Non muovere il cursore del mouse durante il processo!""",
 
         TEXTS.waitForDetectionAspects: """Attendi e non muovere il cursore del mouse!""",
 
+        TEXTS.discover: "Scopri aspetti",
+        TEXTS.stopDiscovery: "Ferma",
+        TEXTS.stopped: "Interrotto",
+        TEXTS.discovered: "Tutti gli aspetti di Thaumcraft scoperti",
+        TEXTS.noCombination: "Nessuna combinazione. Verifica le scorte.",
+        TEXTS.checkDiscovery: "Verifica riconoscimento e ricetta",
         TEXTS.aspectsDetected: """La rete neurale ha rilevato gli aspetti nell'inventario e le loro quantità.
 Controlla la correttezza del rilevamento. Gli errori di rilevamento possono essere corretti facendo clic su una cella.
 
@@ -393,6 +417,12 @@ Beweeg de muiscursor niet tijdens het proces!""",
 
         TEXTS.waitForDetectionAspects: """Wacht en beweeg de muiscursor niet!""",
 
+        TEXTS.discover: "Ontdek aspecten",
+        TEXTS.stopDiscovery: "Stop",
+        TEXTS.stopped: "Gestopt",
+        TEXTS.discovered: "Alle Thaumcraft-aspecten ontdekt",
+        TEXTS.noCombination: "Geen combinaties. Controleer de voorraad.",
+        TEXTS.checkDiscovery: "Controleer herkenning en recept",
         TEXTS.aspectsDetected: """Het neurale netwerk heeft aspecten in de inventaris en hun hoeveelheden gedetecteerd.
 Controleer de juistheid van de detectie. Detectiefouten kunnen worden gecorrigeerd door op een cel te klikken.
 
@@ -494,6 +524,12 @@ comenzando desde la ranura superior izquierda. Se investigarán una por una""",
 
         TEXTS.waitForDetectionAspects: """¡Espera y no muevas el cursor del ratón!""",
 
+        TEXTS.discover: "Descubrir aspectos",
+        TEXTS.stopDiscovery: "Parar",
+        TEXTS.stopped: "Detenido",
+        TEXTS.discovered: "Todos los aspectos de Thaumcraft descubiertos",
+        TEXTS.noCombination: "Sin combinaciones. Revisa las reservas.",
+        TEXTS.checkDiscovery: "Revisa la detección y la receta",
         TEXTS.aspectsDetected: """La red neuronal ha detectado aspectos en el inventario y sus cantidades.
 Verifica la exactitud de la detección. Los errores de detección se pueden corregir haciendo clic en una celda.
 
@@ -595,6 +631,12 @@ Si eres cliente de un banco ruso - elige el segundo botón. Abrirá un enlace a 
 
         TEXTS.waitForDetectionAspects: """انتظر ولا تحرك مؤشر الفأرة!""",
 
+        TEXTS.discover: "اكتشاف الجوانب",
+        TEXTS.stopDiscovery: "توقف",
+        TEXTS.stopped: "تم الإيقاف",
+        TEXTS.discovered: "تم اكتشاف كل جوانب Thaumcraft",
+        TEXTS.noCombination: "لا توجد تركيبات متاحة. تحقق من المخزون.",
+        TEXTS.checkDiscovery: "تحقق من التعرف والوصفة",
         TEXTS.aspectsDetected: """اكتشفت الشبكة العصبية الجوانب في المخزون وكمياتها.
 تحقق من صحة الاكتشاف. يمكن تصحيح أخطاء الاكتشاف بالنقر على خلية.
 
@@ -695,6 +737,12 @@ Si eres cliente de un banco ruso - elige el segundo botón. Abrirá un enlace a 
 
         TEXTS.waitForDetectionAspects: """請等待，不要移動滑鼠游標！""",
 
+        TEXTS.discover: "發現要素",
+        TEXTS.stopDiscovery: "停止",
+        TEXTS.stopped: "已停止",
+        TEXTS.discovered: "已發現全部 Thaumcraft 要素",
+        TEXTS.noCombination: "無可用組合，請檢查庫存。",
+        TEXTS.checkDiscovery: "請檢查辨識結果與配方",
         TEXTS.aspectsDetected: """神經網路已檢測到物品欄中的要素及其數量。
 檢查檢測的正確性。可以通過點擊單元格來修正檢測錯誤。
 
@@ -795,6 +843,12 @@ Si eres cliente de un banco ruso - elige el segundo botón. Abrirá un enlace a 
 
         TEXTS.waitForDetectionAspects: """请等待，不要移动鼠标光标！""",
 
+        TEXTS.discover: "发现要素",
+        TEXTS.stopDiscovery: "停止",
+        TEXTS.stopped: "已停止",
+        TEXTS.discovered: "已发现全部 Thaumcraft 要素",
+        TEXTS.noCombination: "无可用组合，请检查库存。",
+        TEXTS.checkDiscovery: "请检查识别结果和配方",
         TEXTS.aspectsDetected: """神经网络已检测到物品栏中的要素及其数量。
 检查检测的正确性。可以通过点击单元格来修正检测错误。
 
@@ -896,6 +950,12 @@ Ne déplacez pas le curseur de la souris pendant le processus !""",
 
         TEXTS.waitForDetectionAspects: """Attendez et ne déplacez pas le curseur de la souris !""",
 
+        TEXTS.discover: "Découvrir les aspects",
+        TEXTS.stopDiscovery: "Arrêter",
+        TEXTS.stopped: "Arrêté",
+        TEXTS.discovered: "Tous les aspects de Thaumcraft sont découverts",
+        TEXTS.noCombination: "Aucune combinaison. Vérifiez les stocks.",
+        TEXTS.checkDiscovery: "Vérifiez la détection et la recette",
         TEXTS.aspectsDetected: """Le réseau neuronal a détecté les aspects dans l'inventaire et leurs quantités.
 Vérifiez l'exactitude de la détection. Les erreurs de détection peuvent être corrigées en cliquant sur une cellule.
 
@@ -997,6 +1057,12 @@ Si vous êtes client d'une banque russe - choisissez le deuxième bouton. Il ouv
 
         TEXTS.waitForDetectionAspects: """प्रतीक्षा करें और माउस कर्सर न ले जाएँ!""",
 
+        TEXTS.discover: "पहलू खोजें",
+        TEXTS.stopDiscovery: "रोकें",
+        TEXTS.stopped: "रोक दिया गया",
+        TEXTS.discovered: "Thaumcraft के सभी पहलू मिल गए",
+        TEXTS.noCombination: "कोई संयोजन उपलब्ध नहीं है। भंडार जाँचें।",
+        TEXTS.checkDiscovery: "पहचान और विधि जाँचें",
         TEXTS.aspectsDetected: """न्यूरल नेटवर्क ने इन्वेंट्री में पहलुओं और उनकी मात्रा का पता लगा लिया है।
 पता लगाने की शुद्धता की जाँच करें। पता लगाने की त्रुटियों को सेल पर क्लिक करके ठीक किया जा सकता है।
 
@@ -1098,6 +1164,12 @@ Si vous êtes client d'une banque russe - choisissez le deuxième bouton. Il ouv
 
         TEXTS.waitForDetectionAspects: """기다리시고 마우스 커서를 움직이지 마세요!""",
 
+        TEXTS.discover: "위상 발견",
+        TEXTS.stopDiscovery: "중지",
+        TEXTS.stopped: "중지됨",
+        TEXTS.discovered: "Thaumcraft의 모든 위상을 발견했습니다",
+        TEXTS.noCombination: "조합이 없습니다. 수량을 확인하세요.",
+        TEXTS.checkDiscovery: "인식 결과와 조합법을 확인하세요",
         TEXTS.aspectsDetected: """신경망이 인벤토리의 요소와 수량을 감지했습니다.
 감지의 정확성을 확인하세요. 감지 오류는 셀을 클릭하여 수정할 수 있습니다.
 

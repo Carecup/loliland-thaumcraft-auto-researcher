@@ -103,6 +103,8 @@ class _AppState:
             self.aspectRecipes = {}
             return
 
+        # Keep the version recipes separate for discovery. Addons may not be installed.
+        self.aspectRecipes = self.aspectRecipes.copy()
         # add all recipes for addons
         self.allAddonsRecipes = readJSONConfig(THAUM_ADDONS_ASPECT_RECIPES_CONFIG_PATH)
         for addonRecipes in self.allAddonsRecipes.values():

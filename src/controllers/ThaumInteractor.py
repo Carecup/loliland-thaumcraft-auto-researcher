@@ -386,6 +386,12 @@ class ThaumInteractor:
         self.mixAspect(aspect1, useShift, mixingTimes)
         self.mixAspect(aspect2, useShift, mixingTimes)
 
+        self.clickMix(aspect, aspect1, aspect2, useShift, mixingTimes)
+        aspect.count += mixingTimes
+        aspect1.count -= mixingTimes
+        aspect2.count -= mixingTimes
+
+    def clickMix(self, aspect, aspect1, aspect2, useShift, mixingTimes=1):
         if useShift:
             (cellX, cellY) = self.scrollToAspect(aspect)
             aspect_point = self.inventoryCellCoordsToPixelCoords(cellX, cellY)
@@ -411,11 +417,6 @@ class ThaumInteractor:
                 self.pointAspectsMixCreate.click()
                 self._showDebugClick(self.pointAspectsMixCreate)
                 eventsDelay()
-
-        # Updating counts of aspects
-        aspect.count += mixingTimes
-        aspect1.count -= mixingTimes
-        aspect2.count -= mixingTimes
 
     def fillByLinkMap(self, aspectsMap: dict[tuple[int, int], str]):
         logging.info(f"Filling aspects by link map: {aspectsMap}")
@@ -470,6 +471,12 @@ class ThaumInteractor:
     def updateAvailableAspectsInInventory(self, onFinishCallback: Callable, callbackArgs=[]):
         logging.info("Detecting available aspects in inventory...")
         self.availableAspects = []
+        for aspect in self.allAspects:
+            aspect.count = aspect.cellX = aspect.cellY = None
+        # A discovery may have added a column since the previous scan.
+        columns = math.ceil(len(self.allAspects) / THAUM_ASPECTS_INVENTORY_SLOTS_Y)
+        # Include one extra scroll attempt to detect the right edge.
+        self.maxAspectsPagesCount = max(0, columns - THAUM_ASPECTS_INVENTORY_SLOTS_X) + 2
 
         debugHighlightingRect = self._addDebugHighlightingRect()
         slotWidth = (self.rectAspectsListingRB.x - self.rectAspectsListingLT.x) / THAUM_ASPECTS_INVENTORY_SLOTS_X
@@ -514,7 +521,7 @@ class ThaumInteractor:
                 for prediction in predictions:
                     try:
                         aspect = self.getAspectByName(prediction.predictionName)
-                        aspect_count = count_predictions[prediction.predictionName]
+                        aspect_count = count_predictions.get(prediction.predictionName, 0)
                         if aspect.count is None:  # count initialization
                             aspect.count = aspect_count or 0
                         else:
@@ -551,7 +558,12 @@ class ThaumInteractor:
                     debugHighlightingRect
                 )
                 while newAdditionalOffset < THAUM_ASPECTS_INVENTORY_SLOTS_X:
+                    previousPage = self.currentAspectsPageIdx
                     self.scrollRight()
+                    if self.currentAspectsPageIdx == previousPage:
+                        self.maxAspectsPagesCount = previousPage + 1
+                        isFoundEndOfInventory = True
+                        break
                     eventsDelay()
                     renderDelay()
                     newScreenshotImage = self.takeScreenshot(
@@ -564,9 +576,9 @@ class ThaumInteractor:
                     logging.debug(f"Difference of two images before and after scrolling right: {screenshotsDiff}")
                     if screenshotsDiff < IMAGES_TOLERANCE_PERCENT:  # nothing changed - it's the end of inventory
                         logging.info(f"Found end of inventory. Detection ends")
-                        self.maxAspectsPagesCount = self.currentAspectsPageIdx
+                        self.maxAspectsPagesCount = previousPage + 1
                         isFoundEndOfInventory = True
-                        self.currentAspectsPageIdx -= 1
+                        self.currentAspectsPageIdx = previousPage
                         logging.info(f"Total inventory pages: {self.maxAspectsPagesCount}")
                         break
                     newAdditionalOffset += 1

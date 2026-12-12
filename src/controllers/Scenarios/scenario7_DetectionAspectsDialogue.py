@@ -8,24 +8,97 @@ from UI.primitives.Text import Align, Text
 from configs.translations import TEXTS
 from controllers.Aspect import Aspect
 from controllers import Scenarios
-from controllers.Scenarios.shared import createNextBackButtonsAndText, createButtonsAndText
-from configs.constants import MARGIN, THAUM_ASPECTS_INVENTORY_SLOTS_X, THAUM_ASPECTS_INVENTORY_SLOTS_Y
+from controllers.Scenarios.shared import createButtonsAndText
+from logic.AspectDiscovery import nextDiscovery
+from configs.constants import (MARGIN, THAUM_ASPECTS_INVENTORY_SLOTS_X, THAUM_ASPECTS_INVENTORY_SLOTS_Y,
+                               DELAY_BETWEEN_EVENTS, DELAY_BETWEEN_RENDER)
 from utils import AppState
 from utils.utils import renderDelay
 
 
-def detectionAspectsDialogue(UI, TI):
+def discoverAspects(UI, TI):
+    eventMs = int(DELAY_BETWEEN_EVENTS * 1000)
+    recipes = AppState.allAspectRecipes[AppState.selectedThaumVersion]
+    texts = AppState.translatedTexts
+    stopped = False
+
+    def stop():
+        nonlocal stopped
+        stopped = True
+
+    UI.clearAll()
+    UI.createExitButton()
+    status, _ = createButtonsAndText(UI, texts[TEXTS.discover], [
+        (texts[TEXTS.stopDiscovery], stop, []),
+    ], movable=False)
+
+    def finish(message):
+        detectionAspectsDialogue(UI, TI, message)
+
+    def plan():
+        counts = {a.name: a.count or 0 for a in TI.availableAspects}
+        if stopped:
+            finish(texts[TEXTS.stopped])
+            return
+        steps = nextDiscovery(recipes, counts)
+        if not steps:
+            finish(texts[TEXTS.discovered] if recipes.keys() <= counts.keys()
+                   else texts[TEXTS.noCombination])
+            return
+        target = steps[-1]
+        status.setText(f"{texts[TEXTS.discover]} · {target}")
+
+        def verified():
+            found = TI.getAvailableAspectsNames()
+            if stopped:
+                finish(texts[TEXTS.stopped])
+            elif target not in found or not counts.keys() <= found:
+                finish(f"{texts[TEXTS.checkDiscovery]} · {target}")
+            else:
+                plan()
+
+        def craft(index):
+            if stopped:
+                TI.updateAvailableAspectsInInventory(verified)
+                return
+            name = steps[index]
+            left, right = recipes[name]
+            logging.info("Discovery: %s + %s -> %s", left, right, name)
+            TI.clickMix(TI.getAspectByName(name), TI.getAspectByName(left),
+                        TI.getAspectByName(right), useShift=name != target)
+            TI.moveMouseInSafePos()
+            if name == target:
+                UI.setTimeout(int(DELAY_BETWEEN_RENDER * 1000), TI.updateAvailableAspectsInInventory, [verified])
+            else:
+                UI.setTimeout(eventMs, craft, [index + 1])
+
+        UI.setTimeout(eventMs, craft, [0])
+
+    UI.setTimeout(eventMs, plan)
+
+
+def detectionAspectsDialogue(UI, TI, result=""):
     TI.scrollToLeftSide()
     logging.info(f"TI successfully detected all aspects")
 
     UI.clearAll()
     exitButton = UI.createExitButton()
-    (mainText, nextButton, backButton) = createNextBackButtonsAndText(
-        UI,
-        AppState.translatedTexts[TEXTS.aspectsDetected],
-        Scenarios.runResearching, [UI, TI],
-        Scenarios.chooseThaumVersion, [UI],
-    )
+    texts = AppState.translatedTexts
+    message = texts[TEXTS.aspectsDetected]
+    if result:
+        message = result + "\n" + message
+    mainText, backButton, nextButton, discoverButton = createButtonsAndText(UI, message, [
+        (texts[TEXTS.Buttons.backArrowed], Scenarios.chooseThaumVersion, [UI]),
+        (texts[TEXTS.Buttons.nextArrowed], Scenarios.runResearching, [UI, TI]),
+        (texts[TEXTS.discover], discoverAspects, [UI, TI]),
+    ])
+
+    def bindMainKeys():
+        UI.clearKeyCallbacks()
+        UI.setKeyCallback([KeyboardKeys.backspace], Scenarios.chooseThaumVersion, UI)
+        UI.setKeyCallback([KeyboardKeys.enter], Scenarios.runResearching, UI, TI)
+
+    bindMainKeys()
 
     # --- Inventory aspects and counts dialogue elements
     cellColorFree = QColor('black')
@@ -157,7 +230,7 @@ def detectionAspectsDialogue(UI, TI):
     UI.addObject(buttonScrollL)
     UI.addObject(buttonScrollR)
 
-    mainDialogueObjects = [mainText, nextButton, backButton, buttonScrollL, buttonScrollR]
+    mainDialogueObjects = [mainText, nextButton, backButton, discoverButton, buttonScrollL, buttonScrollR]
 
     # --- Cell dialogue elements
     currentAspectCellCoords: list[int | None] = [None, None]
@@ -307,6 +380,7 @@ def detectionAspectsDialogue(UI, TI):
 
     # --- Switch states functions
     def switchToMainDialogue():
+        bindMainKeys()
         logging.info(f"Switching to a main change inventory apsects dialogue...")
         UI.setObjectsVisibility(cellDialogueObjects, False)
         UI.setObjectsVisibility(mainDialogueObjects, True)
