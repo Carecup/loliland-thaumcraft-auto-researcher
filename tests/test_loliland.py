@@ -199,6 +199,19 @@ class LolilandTests(unittest.TestCase):
         self.assertEqual(set(known), anchors)
         self.assertEqual(free, expected)
 
+    def test_eight_aspects_with_blocked_center(self):
+        ll.loadRecipes(ROOT)
+        known = {(1, -3): 'perfodio', (-4, -1): 'sensus', (-1, 4): 'lucrum',
+                 (-2, -3): 'terra', (4, -2): 'messis', (4, 1): 'meto',
+                 (2, 3): 'metallum', (-4, 2): 'ignis'}
+        holes = {(-3, 2), (-1, -3), (0, 0), (0, 1), (2, -1), (2, 2), (3, 2), (4, -1)}
+        free = ll.cells(4) - holes - known.keys()
+        moves = ll.growLinks(known, free, [False])
+        self.assertTrue(moves.keys() <= free)
+        self.assertTrue(ll.connected(known | moves))
+        with self.assertRaises(ll.StopBatch):
+            ll.growLinks(known, free, [True])
+
     def test_known_solution(self):
         icons = ll.Icons(ROOT, ll.loadRecipes(ROOT))
         self.assertTrue(ll.connected({(-2, 1): 'ignis', (-1, 1): 'potentia', (0, 0): 'ignis',

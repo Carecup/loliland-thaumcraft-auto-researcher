@@ -1,5 +1,6 @@
 """Loliland research table. All coordinates are relative to the pink inner frame."""
 import json
+from collections import deque
 from pathlib import Path
 
 import numpy as np
@@ -367,6 +368,9 @@ def readBoard(frame, icons):
 
 def solution(frame, icons, stopped):
     pitch, known, free = readBoard(frame, icons)
+    moves = growLinks(known, free, stopped)
+    if moves and moves.keys() <= free and connected(known | moves):
+        return pitch, known, moves
     holes = cells(4) - free
     for _ in range(8):
         if stopped[0]:
@@ -378,21 +382,62 @@ def solution(frame, icons, stopped):
     raise StopBatch('Нет проверенного решения для этой записки.')
 
 
+def neighbors(point):
+    x, y = point
+    dy = 1 if x % 2 == 0 else -1
+    return ((x, y-1), (x, y+1), (x-1, y), (x+1, y), (x-1, y+dy), (x+1, y+dy))
+
+
+def growLinks(known, free, stopped):
+    # Search cell and aspect together. Try another seed if a short bridge
+    # blocks the only route to a remaining group.
+    recipes = AppState.aspectRecipes
+    links = {a: [b for b in recipes if a in recipes[b] or b in recipes[a]] for a in recipes}
+    for seed in sorted(known):
+        board = known.copy()
+        while True:
+            group = component(board, seed)
+            if len(group) == len(board):
+                return {p: board[p] for p in board.keys() - known.keys()}
+            todo = deque((p, board[p], {}) for p in sorted(group))
+            seen = set()
+            while todo:
+                if stopped[0]:
+                    raise StopBatch('Остановлено.')
+                point, aspect, path = todo.popleft()
+                adjacent = neighbors(point)
+                if any(q in board and q not in group and board[q] in links[aspect] for q in adjacent):
+                    board.update(path)
+                    break
+                for q in adjacent:
+                    if q not in free or q in board or q in path:
+                        continue
+                    for name in links[aspect]:
+                        if (q, name) not in seen:
+                            seen.add((q, name))
+                            todo.append((q, name, path | {q: name}))
+            else:
+                break
+    return {}
+
+
 def connected(board):
+    return len(component(board, next(iter(board)))) == len(board)
+
+
+def component(board, seed):
     recipes = AppState.aspectRecipes
     reached = set()
-    remaining = [next(iter(board))]
+    remaining = [seed]
     while remaining:
         p = remaining.pop()
         if p in reached:
             continue
         reached.add(p)
-        x, y = p
-        dy = 1 if x % 2 == 0 else -1
-        for q in ((x, y-1), (x, y+1), (x-1, y), (x+1, y), (x-1, y+dy), (x+1, y+dy)):
+        for q in neighbors(p):
             if q in board and (board[p] in recipes[board[q]] or board[q] in recipes[board[p]]):
                 remaining.append(q)
-    return reached == board.keys()
+    return reached
 
 
 def findAspect(frame, icons, name):
